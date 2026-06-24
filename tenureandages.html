@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>재직기간 & 만나이 계산기</title>
+
+<style>
+  :root {
+    --ink: #111111;
+    --canvas: #ffffff;
+    --soft-cloud: #f5f5f5;
+    --charcoal: #39393b;
+    --mute: #707072;
+    --stone: #9e9ea0;
+    --hairline: #cacacb;
+    --hairline-soft: #e5e5e5;
+    --sale: #d30005;
+    --success: #007d48;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Arial, "Apple SD Gothic Neo", "맑은 고딕",
+      sans-serif;
+    letter-spacing: 0;
+  }
+
+  button,
+  input {
+    font: inherit;
+    letter-spacing: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 64px;
+    padding: 0 32px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: inset 0 -1px 0 var(--hairline-soft);
+  }
+
+  .brand {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .section-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .section-nav a:first-child {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  .section-nav a:last-child {
+    background: var(--soft-cloud);
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 32px 72px;
+  }
+
+  .app {
+    margin: 0 0 48px;
+    background: var(--canvas);
+    border-top: 1px solid var(--hairline);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .app:last-child {
+    margin-bottom: 0;
+  }
+
+  .header {
+    padding: 24px 0 20px;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .badge {
+    margin-bottom: 8px;
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: 0;
+  }
+
+  .sub {
+    margin-top: 12px;
+    color: var(--mute);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .table-wrap {
+    padding: 0 0 12px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  th {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  td {
+    height: 56px;
+    padding: 8px;
+    border-bottom: 1px solid var(--hairline-soft);
+    background: var(--canvas);
+    text-align: center;
+  }
+
+  tbody tr:focus-within td {
+    background: #fafafa;
+  }
+
+  th:first-child,
+  td:first-child {
+    width: 48px;
+    color: var(--mute);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  th:nth-child(3),
+  th:nth-child(4),
+  th:nth-child(5),
+  th:nth-child(6) {
+    text-align: center;
+  }
+
+  td:nth-child(2) {
+    width: 240px;
+  }
+
+  td:nth-child(5) {
+    width: 88px;
+  }
+
+  td:nth-child(6) {
+    width: 168px;
+  }
+
+  input {
+    width: 100%;
+    height: 40px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--soft-cloud);
+    color: var(--ink);
+    outline: none;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  input::placeholder {
+    color: var(--stone);
+  }
+
+  input:focus {
+    background: var(--canvas);
+    box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--soft-cloud);
+  }
+
+  .date-input {
+    width: 118px;
+    text-align: center;
+  }
+
+  .type-input {
+    width: 100%;
+  }
+
+  .name-input {
+    width: 100%;
+  }
+
+  .calc-btn {
+    width: 72px;
+    height: 40px;
+    border: none;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--canvas);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .calc-btn:hover {
+    background: var(--charcoal);
+  }
+
+  .calc-btn:active {
+    transform: scale(0.96);
+  }
+
+  .reset-btn {
+    min-width: 96px;
+    height: 44px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 999px;
+    background: var(--soft-cloud);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .reset-btn:hover {
+    background: var(--hairline-soft);
+  }
+
+  .reset-btn:active {
+    transform: scale(0.96);
+  }
+
+  .result {
+    min-width: 150px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .error {
+    color: var(--sale);
+  }
+
+  .footer {
+    padding: 12px 0 0;
+    color: var(--mute);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .today-default {
+    color: var(--stone);
+  }
+
+  @media (max-width: 760px) {
+    .topbar {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .section-nav {
+      width: 100%;
+    }
+
+    .section-nav a {
+      flex: 1;
+    }
+
+    .page {
+      padding: 28px 16px 48px;
+    }
+
+    .app {
+      margin-bottom: 36px;
+    }
+
+    .header {
+      padding-top: 20px;
+    }
+
+    .header-top {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    h1 {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .reset-btn {
+      width: 100%;
+    }
+
+    table {
+      min-width: 760px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">HR CALC</div>
+  <nav class="section-nav" aria-label="계산기 섹션">
+    <a href="#tenureApp">재직기간</a>
+    <a href="#ageApp">만나이</a>
+  </nav>
+</header>
+
+<main class="page">
+<div class="app" id="tenureApp">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="badge">TENURE CALCULATOR</div>
+        <h1>재직기간 계산기</h1>
+      </div>
+      <button class="reset-btn" onclick="clearTenureData()">초기화</button>
+    </div>
+    <div class="sub">
+      기본 종료일 오늘 · 종료일 포함 계산
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>NO</th>
+          <th>구분</th>
+          <th>시작일</th>
+          <th>종료일</th>
+          <th>계산</th>
+          <th>재직기간</th>
+        </tr>
+      </thead>
+      <tbody id="tenureBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    ※ 종료일은 기본적으로 오늘 날짜가 입력됩니다. 종료일은 근무종료일로 포함 계산합니다.
+  </div>
+</div>
+
+<div class="app" id="ageApp">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="badge">AGE CALCULATOR</div>
+        <h1>만나이 계산기</h1>
+      </div>
+      <button class="reset-btn" onclick="clearAgeData()">초기화</button>
+    </div>
+    <div class="sub">
+      기본 기준일 오늘 · 입력값 자동 저장
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>NO</th>
+          <th>이름</th>
+          <th>생년월일</th>
+          <th>기준일</th>
+          <th>계산</th>
+          <th>만나이</th>
+        </tr>
+      </thead>
+      <tbody id="ageBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    ※ 입력한 내용은 자동 저장되어 다음에 열어도 유지됩니다.
+  </div>
+</div>
+</main>
+
+<script>
+const TENURE_ROWS = 8;
+const AGE_ROWS = 2;
+
+const tenureBody = document.getElementById("tenureBody");
+const ageBody = document.getElementById("ageBody");
+
+function getTodayString() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+const todayString = getTodayString();
+
+for (let i = 1; i <= TENURE_ROWS; i++) {
+  const row = document.createElement("tr");
+
+  row.innerHTML = `
+    <td>${i}</td>
+    <td><input class="type-input" type="text" id="type${i}" placeholder="근무부서 또는 휴직 기간"></td>
+    <td><input class="date-input" type="text" id="start${i}" maxlength="10" placeholder="YYYYMMDD"></td>
+    <td><input class="date-input today-default" type="text" id="end${i}" maxlength="10" value="${todayString}"></td>
+    <td><button class="calc-btn" onclick="calculateTenureRow(${i})">계산</button></td>
+    <td class="result" id="result${i}">-</td>
+  `;
+
+  tenureBody.appendChild(row);
+}
+
+for (let i = 1; i <= AGE_ROWS; i++) {
+  const row = document.createElement("tr");
+
+  row.innerHTML = `
+    <td>${i}</td>
+    <td><input class="name-input" type="text" id="name${i}" placeholder="이름"></td>
+    <td><input class="date-input" type="text" id="birth${i}" maxlength="10" placeholder="YYYYMMDD"></td>
+    <td><input class="date-input today-default" type="text" id="base${i}" maxlength="10" value="${todayString}"></td>
+    <td><button class="calc-btn" onclick="calculateAgeRow(${i})">계산</button></td>
+    <td class="result" id="ageResult${i}">-</td>
+  `;
+
+  ageBody.appendChild(row);
+}
+
+function saveData() {
+  document.querySelectorAll("input").forEach(input => {
+    localStorage.setItem(input.id, input.value);
+  });
+
+  document.querySelectorAll(".result").forEach(result => {
+    localStorage.setItem(result.id, result.textContent);
+  });
+}
+
+function loadData() {
+  document.querySelectorAll("input").forEach(input => {
+    const saved = localStorage.getItem(input.id);
+
+    if (saved !== null) {
+      input.value = saved;
+    }
+  });
+
+  document.querySelectorAll(".result").forEach(result => {
+    const saved = localStorage.getItem(result.id);
+
+    if (saved !== null) {
+      result.textContent = saved;
+    }
+  });
+}
+
+function clearTenureData() {
+  if (!confirm("재직기간 계산기의 입력값을 삭제하시겠습니까?")) return;
+
+  for (let i = 1; i <= TENURE_ROWS; i++) {
+    localStorage.removeItem(`type${i}`);
+    localStorage.removeItem(`start${i}`);
+    localStorage.removeItem(`end${i}`);
+    localStorage.removeItem(`result${i}`);
+
+    document.getElementById(`type${i}`).value = "";
+    document.getElementById(`start${i}`).value = "";
+    document.getElementById(`end${i}`).value = todayString;
+    document.getElementById(`end${i}`).classList.add("today-default");
+    document.getElementById(`result${i}`).textContent = "-";
+    document.getElementById(`result${i}`).classList.remove("error");
+  }
+
+  saveData();
+}
+
+function clearAgeData() {
+  if (!confirm("만나이 계산기의 입력값을 삭제하시겠습니까?")) return;
+
+  for (let i = 1; i <= AGE_ROWS; i++) {
+    localStorage.removeItem(`name${i}`);
+    localStorage.removeItem(`birth${i}`);
+    localStorage.removeItem(`base${i}`);
+    localStorage.removeItem(`ageResult${i}`);
+
+    document.getElementById(`name${i}`).value = "";
+    document.getElementById(`birth${i}`).value = "";
+    document.getElementById(`base${i}`).value = todayString;
+    document.getElementById(`base${i}`).classList.add("today-default");
+    document.getElementById(`ageResult${i}`).textContent = "-";
+    document.getElementById(`ageResult${i}`).classList.remove("error");
+  }
+
+  saveData();
+}
+
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", function () {
+    if (this.classList.contains("date-input")) {
+      this.value = formatDateInput(this.value);
+      this.classList.remove("today-default");
+    }
+
+    saveData();
+  });
+});
+
+document.querySelectorAll("input[id^='end'], input[id^='base']").forEach(input => {
+  input.addEventListener("focus", function () {
+    if (this.value === todayString) {
+      this.value = "";
+      this.classList.remove("today-default");
+      saveData();
+    }
+  });
+
+  input.addEventListener("blur", function () {
+    if (this.value.trim() === "") {
+      this.value = todayString;
+      this.classList.add("today-default");
+      saveData();
+    }
+  });
+});
+
+for (let i = 1; i <= TENURE_ROWS; i++) {
+  document.getElementById(`start${i}`).addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      document.getElementById(`end${i}`).focus();
+    }
+  });
+
+  document.getElementById(`end${i}`).addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      calculateTenureRow(i);
+
+      if (i < TENURE_ROWS) {
+        document.getElementById(`start${i + 1}`).focus();
+      }
+    }
+  });
+}
+
+for (let i = 1; i <= AGE_ROWS; i++) {
+  document.getElementById(`birth${i}`).addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      document.getElementById(`base${i}`).focus();
+    }
+  });
+
+  document.getElementById(`base${i}`).addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      calculateAgeRow(i);
+
+      if (i < AGE_ROWS) {
+        document.getElementById(`birth${i + 1}`).focus();
+      }
+    }
+  });
+}
+
+function formatDateInput(value) {
+  const numbers = value.replace(/\D/g, "").slice(0, 8);
+
+  if (numbers.length <= 4) return numbers;
+  if (numbers.length <= 6) return numbers.slice(0, 4) + "-" + numbers.slice(4);
+
+  return numbers.slice(0, 4) + "-" + numbers.slice(4, 6) + "-" + numbers.slice(6);
+}
+
+function isValidDateString(value) {
+  const pattern = /^\d{4}-\d{2}-\d{2}$/;
+  if (!pattern.test(value)) return false;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() + 1 === month &&
+    date.getDate() === day
+  );
+}
+
+function calculateTenureRow(rowNumber) {
+  const startValue = document.getElementById(`start${rowNumber}`).value.trim();
+  const endValue = document.getElementById(`end${rowNumber}`).value.trim();
+  const resultCell = document.getElementById(`result${rowNumber}`);
+
+  resultCell.classList.remove("error");
+
+  if (!startValue || !endValue) {
+    resultCell.textContent = "날짜 입력 필요";
+    resultCell.classList.add("error");
+    saveData();
+    return;
+  }
+
+  if (!isValidDateString(startValue) || !isValidDateString(endValue)) {
+    resultCell.textContent = "날짜 오류";
+    resultCell.classList.add("error");
+    saveData();
+    return;
+  }
+
+  const result = calculatePeriod(startValue, endValue);
+  resultCell.textContent = result;
+
+  if (result === "날짜 오류") {
+    resultCell.classList.add("error");
+  }
+
+  saveData();
+}
+
+function calculatePeriod(startValue, endValue) {
+  const [sy, sm, sd] = startValue.split("-").map(Number);
+  const [ey, em, ed] = endValue.split("-").map(Number);
+
+  const start = new Date(Date.UTC(sy, sm - 1, sd));
+  const end = new Date(Date.UTC(ey, em - 1, ed));
+
+  const endExclusive = new Date(end);
+  endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+
+  if (start >= endExclusive) return "날짜 오류";
+
+  const addMonths = (date, monthCount) => {
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const day = date.getUTCDate();
+    const target = new Date(Date.UTC(year, month + monthCount, 1));
+    const lastDay = new Date(
+      Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)
+    ).getUTCDate();
+
+    target.setUTCDate(Math.min(day, lastDay));
+    return target;
+  };
+
+  let totalMonths =
+    (endExclusive.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (endExclusive.getUTCMonth() - start.getUTCMonth());
+
+  while (totalMonths > 0 && addMonths(start, totalMonths) > endExclusive) {
+    totalMonths--;
+  }
+
+  const cursor = addMonths(start, totalMonths);
+  const days = Math.round((endExclusive - cursor) / (1000 * 60 * 60 * 24));
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  return `${years}년 ${months}개월 ${days}일`;
+}
+
+function calculateAgeRow(rowNumber) {
+  const birthValue = document.getElementById(`birth${rowNumber}`).value.trim();
+  const baseValue = document.getElementById(`base${rowNumber}`).value.trim();
+  const resultCell = document.getElementById(`ageResult${rowNumber}`);
+
+  resultCell.classList.remove("error");
+
+  if (!birthValue || !baseValue) {
+    resultCell.textContent = "날짜 입력 필요";
+    resultCell.classList.add("error");
+    saveData();
+    return;
+  }
+
+  if (!isValidDateString(birthValue) || !isValidDateString(baseValue)) {
+    resultCell.textContent = "날짜 오류";
+    resultCell.classList.add("error");
+    saveData();
+    return;
+  }
+
+  const result = calculateAge(birthValue, baseValue);
+  resultCell.textContent = result;
+
+  if (result === "날짜 오류") {
+    resultCell.classList.add("error");
+  }
+
+  saveData();
+}
+
+function calculateAge(birthValue, baseValue) {
+  const [by, bm, bd] = birthValue.split("-").map(Number);
+  const [cy, cm, cd] = baseValue.split("-").map(Number);
+
+  const birth = new Date(by, bm - 1, bd);
+  const base = new Date(cy, cm - 1, cd);
+
+  if (birth > base) return "날짜 오류";
+
+  let age = cy - by;
+  const birthdayThisYear = new Date(cy, bm - 1, bd);
+
+  if (base < birthdayThisYear) {
+    age--;
+  }
+
+  return `만 ${age}세`;
+}
+
+loadData();
+</script>
+
+</body>
+</html>
